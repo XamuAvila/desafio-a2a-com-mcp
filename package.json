@@ -9,12 +9,14 @@
   ],
   "scripts": {
     "agente": "npm start -w agente",
-    "check": "npm run lint && npm run typecheck && npm run knip && npm test && bash scripts/verificar.sh",
+    "bruno": "cd bruno && bru run --env local",
+    "check": "npm run lint && npm run typecheck && npm run knip && npm test && npm run verificar",
     "knip": "knip",
     "lint": "biome check .",
     "servidor": "npm start -w servidor-mcp",
     "test": "node --import tsx --test --test-timeout=60000 \"servidor-mcp/test/*.test.ts\" \"tests/*.test.ts\"",
-    "typecheck": "tsc -p tsconfig.json"
+    "typecheck": "tsc -p tsconfig.json",
+    "verificar": "bash scripts/verificar.sh"
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.12",
@@ -22,6 +24,7 @@
     "@types/node": "24.19.3",
     "@usebruno/cli": "4.4.0",
     "knip": "6.58.0",
+    "tsx": "4.23.16",
     "typescript": "7.1.2",
     "ultracite": "8.4.2"
   },

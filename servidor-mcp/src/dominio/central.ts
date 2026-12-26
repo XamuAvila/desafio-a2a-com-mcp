@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 
-export interface Sala {
+interface Sala {
   capacidade: number;
   id: string;
   nome: string;

@@ -1,11 +1,13 @@
 import type { ChildProcess } from "node:child_process";
 import { spawn } from "node:child_process";
+import { randomBytes } from "node:crypto";
 import { once } from "node:events";
 import { createServer } from "node:http";
 import type { AddressInfo } from "node:net";
 import { fileURLToPath } from "node:url";
 
-export const SEGREDO = "segredo-somente-de-teste-".padEnd(64, "0");
+// Sorteado a cada execucao: nenhum segredo fica no repositorio.
+export const SEGREDO = randomBytes(32).toString("hex");
 export const PROTOCOLO = "2026-07-28";
 
 const OUVINDO = /ouvindo em (?<url>http:\/\/\S+)/u;
@@ -17,7 +19,7 @@ export interface Processo {
 }
 
 /** Sobe um dos dois processos numa porta livre e espera ele anunciar a URL. */
-export function subir(
+function subir(
   pasta: "agente" | "servidor-mcp",
   env: Record<string, string>
 ): Promise<Processo> {
@@ -137,7 +139,7 @@ export const pedido = (
   responsavel = "Marty"
 ) => ({ sala, inicio: horario(inicio), fim: horario(fim), responsavel });
 
-export interface Gravado {
+interface Gravado {
   corpo: Json;
   headers: Record<string, string>;
 }
