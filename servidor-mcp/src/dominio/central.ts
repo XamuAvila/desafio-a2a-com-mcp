@@ -104,11 +104,30 @@ export function criarCentral() {
     return reserva;
   };
 
+  /**
+   * Salas livres no intervalo com capacidade igual ou maior que a da pedida:
+   * no maximo tres, por capacidade crescente e, no empate, por id.
+   */
+  const alternativas = (sala: string, intervalo: Intervalo) => {
+    const minima = salas.find((s) => s.id === sala)?.capacidade ?? 0;
+    return salas
+      .filter(
+        (s) =>
+          s.id !== sala &&
+          s.capacidade >= minima &&
+          conflitos(s.id, intervalo).length === 0
+      )
+      .sort((a, b) => a.capacidade - b.capacidade || (a.id < b.id ? -1 : 1))
+      .slice(0, 3)
+      .map((s) => s.id);
+  };
+
   return {
     politica: { texto, versao },
     salas,
     validar,
     conflitos,
+    alternativas,
     reservar,
   };
 }
