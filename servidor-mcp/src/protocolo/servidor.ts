@@ -15,6 +15,10 @@ const SALA = z.object({
   recursos: z.array(z.string()),
 });
 
+// Data e hora com fuso obrigatorio: sem ele o resultado dependeria do servidor.
+const INSTANTE = z.iso.datetime({ offset: true });
+const INTERVALO = { sala: z.string().min(1), inicio: INSTANTE, fim: INSTANTE };
+
 /**
  * Cada request HTTP ganha um McpServer novo (nao ha sessao); o que sobrevive
  * entre requests e so a central.
@@ -34,6 +38,34 @@ export function criarFabrica(central: Central) {
         outputSchema: z.object({ salas: z.array(SALA) }),
       },
       () => concluir({ salas: central.salas })
+    );
+
+    servidor.registerTool(
+      "consultar_disponibilidade",
+      {
+        description:
+          "Diz se uma sala esta livre no intervalo, e quais reservas conflitam.",
+        inputSchema: z.object(INTERVALO),
+        outputSchema: z.object({
+          sala: z.string(),
+          livre: z.boolean(),
+          conflitos: z.array(
+            z.object({
+              id: z.string(),
+              inicio: z.string(),
+              fim: z.string(),
+              responsavel: z.string(),
+            })
+          ),
+        }),
+      },
+      ({ sala, inicio, fim }) => {
+        central.validar(sala, { inicio, fim });
+        const conflitos = central
+          .conflitos(sala, { inicio, fim })
+          .map(({ sala: _, ...reserva }) => reserva);
+        return concluir({ sala, livre: conflitos.length === 0, conflitos });
+      }
     );
 
     servidor.registerResource(
