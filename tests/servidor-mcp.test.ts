@@ -289,6 +289,6 @@ test("nao sobe sem REQUEST_STATE_SECRET de 32 bytes", () => {
       }
     );
     assert.equal(status, 1);
-    assert.match(stderr, /REQUEST_STATE_SECRET/u);
+    assert.ok(stderr.includes("REQUEST_STATE_SECRET"));
   }
 });

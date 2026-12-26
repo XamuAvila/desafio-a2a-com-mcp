@@ -36,15 +36,13 @@ const responderErro = (
   code: number,
   message: string
 ) =>
-  res
-    .writeHead(400, { "content-type": "application/json" })
-    .end(
-      JSON.stringify({
-        jsonrpc: "2.0",
-        id: id ?? null,
-        error: { code, message },
-      })
-    );
+  res.writeHead(400, { "content-type": "application/json" }).end(
+    JSON.stringify({
+      jsonrpc: "2.0",
+      id: id ?? null,
+      error: { code, message },
+    })
+  );
 
 export function escutar(
   fabrica: McpServerFactory,
