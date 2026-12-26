@@ -1,6 +1,6 @@
 # A Ponte: um agente A2A com MCP por dentro
 
-*Onde termina a profundidade e começa o alcance*
+_Onde termina a profundidade e começa o alcance_
 
 **Projeto:** MBA Engenharia de Software com IA, curso de MCP e A2A
 **Fase do projeto:** Desafio inicial
@@ -62,11 +62,31 @@ python3 validador/validar.py --agente http://localhost:7300 --mcp http://localho
 
 ```json
 [
-  { "id": "sala-aquario",  "nome": "Aquario",  "capacidade": 4,  "recursos": ["tv"] },
-  { "id": "sala-porao",    "nome": "Porao",    "capacidade": 6,  "recursos": ["quadro"] },
-  { "id": "sala-garagem",  "nome": "Garagem",  "capacidade": 12, "recursos": ["tv", "quadro"] },
-  { "id": "sala-fusca",    "nome": "Fusca",    "capacidade": 12, "recursos": ["tv"] },
-  { "id": "sala-mirante",  "nome": "Mirante",  "capacidade": 20, "recursos": ["tv", "quadro", "camera"] }
+  {
+    "id": "sala-aquario",
+    "nome": "Aquario",
+    "capacidade": 4,
+    "recursos": ["tv"]
+  },
+  {
+    "id": "sala-porao",
+    "nome": "Porao",
+    "capacidade": 6,
+    "recursos": ["quadro"]
+  },
+  {
+    "id": "sala-garagem",
+    "nome": "Garagem",
+    "capacidade": 12,
+    "recursos": ["tv", "quadro"]
+  },
+  { "id": "sala-fusca", "nome": "Fusca", "capacidade": 12, "recursos": ["tv"] },
+  {
+    "id": "sala-mirante",
+    "nome": "Mirante",
+    "capacidade": 20,
+    "recursos": ["tv", "quadro", "camera"]
+  }
 ]
 ```
 
@@ -74,8 +94,20 @@ python3 validador/validar.py --agente http://localhost:7300 --mcp http://localho
 
 ```json
 [
-  { "id": "res-0001", "sala": "sala-garagem", "inicio": "2026-11-03T14:00:00-03:00", "fim": "2026-11-03T15:00:00-03:00", "responsavel": "Marty" },
-  { "id": "res-0002", "sala": "sala-fusca",   "inicio": "2026-11-03T16:00:00-03:00", "fim": "2026-11-03T17:00:00-03:00", "responsavel": "Jennifer" }
+  {
+    "id": "res-0001",
+    "sala": "sala-garagem",
+    "inicio": "2026-11-03T14:00:00-03:00",
+    "fim": "2026-11-03T15:00:00-03:00",
+    "responsavel": "Marty"
+  },
+  {
+    "id": "res-0002",
+    "sala": "sala-fusca",
+    "inicio": "2026-11-03T16:00:00-03:00",
+    "fim": "2026-11-03T17:00:00-03:00",
+    "responsavel": "Jennifer"
+  }
 ]
 ```
 
@@ -273,7 +305,10 @@ Conflito, com o servidor pedindo a escolha:
           "requestedSchema": {
             "type": "object",
             "properties": {
-              "sala": { "type": "string", "enum": ["sala-fusca", "sala-mirante"] }
+              "sala": {
+                "type": "string",
+                "enum": ["sala-fusca", "sala-mirante"]
+              }
             },
             "required": ["sala"]
           }
@@ -301,12 +336,17 @@ O retry, com id novo:
       "responsavel": "Marty"
     },
     "inputResponses": {
-      "<a mesma chave que veio no inputRequests>": { "action": "accept", "content": { "sala": "sala-fusca" } }
+      "<a mesma chave que veio no inputRequests>": {
+        "action": "accept",
+        "content": { "sala": "sala-fusca" }
+      }
     },
     "requestState": "<opaco>",
     "_meta": {
       "io.modelcontextprotocol/protocolVersion": "2026-07-28",
-      "io.modelcontextprotocol/clientCapabilities": { "elicitation": { "form": {} } },
+      "io.modelcontextprotocol/clientCapabilities": {
+        "elicitation": { "form": {} }
+      },
       "traceparent": "00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01"
     }
   }

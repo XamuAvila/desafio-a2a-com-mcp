@@ -1,13 +1,14 @@
-import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
+import type { IncomingMessage, ServerResponse } from "node:http";
+import { createServer } from "node:http";
 import type { AddressInfo } from "node:net";
 import {
   localhostOriginValidation,
   toNodeHandler,
 } from "@modelcontextprotocol/node";
+import type { McpServerFactory } from "@modelcontextprotocol/server";
 import {
   CLIENT_CAPABILITIES_META_KEY,
   createMcpHandler,
-  type McpServerFactory,
   PROTOCOL_VERSION_META_KEY,
   TRACEPARENT_META_KEY,
 } from "@modelcontextprotocol/server";
@@ -38,7 +39,11 @@ const responderErro = (
   res
     .writeHead(400, { "content-type": "application/json" })
     .end(
-      JSON.stringify({ jsonrpc: "2.0", id: id ?? null, error: { code, message } })
+      JSON.stringify({
+        jsonrpc: "2.0",
+        id: id ?? null,
+        error: { code, message },
+      })
     );
 
 export function escutar(

@@ -3,7 +3,6 @@
   "extends": ["ultracite/biome/core"],
   "files": {
     "includes": [
-      "**",
       "!!dados",
       "!!validador",
       "!!exemplos",
@@ -17,5 +16,17 @@
     "./lint/grit/agente-nao-decodifica-estado.grit",
     "./lint/grit/servidor-sem-console.grit",
     "./lint/grit/dominio-sem-protocolo.grit"
+  ],
+  "overrides": [
+    {
+      "includes": ["**/test/**", "tests/**"],
+      "linter": {
+        "rules": {
+          "performance": {
+            "noAwaitInLoops": "off"
+          }
+        }
+      }
+    }
   ]
 }

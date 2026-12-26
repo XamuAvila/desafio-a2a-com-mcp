@@ -1,11 +1,12 @@
-import { type ChildProcess, spawn } from "node:child_process";
+import type { ChildProcess } from "node:child_process";
+import { spawn } from "node:child_process";
 import { once } from "node:events";
 import { fileURLToPath } from "node:url";
 
 export const SEGREDO = "segredo-somente-de-teste-".padEnd(64, "0");
 export const PROTOCOLO = "2026-07-28";
 
-const OUVINDO = /ouvindo em (http:\/\/\S+)/;
+const OUVINDO = /ouvindo em (?<url>http:\/\/\S+)/u;
 
 export interface Processo {
   log: () => string;
@@ -41,7 +42,7 @@ export function subir(
     }, 20_000);
     filho.stderr?.on("data", (pedaco) => {
       log += pedaco;
-      const url = OUVINDO.exec(log)?.[1];
+      const url = OUVINDO.exec(log)?.groups?.url;
       if (url) {
         clearTimeout(limite);
         resolve({ url, log: () => log, parar });
@@ -70,8 +71,8 @@ export type Json = any;
 let proximoId = 0;
 
 export interface OpcoesMcp {
-  capacidades?: object;
   cabecalhos?: Record<string, string>;
+  capacidades?: object;
   meta?: object;
 }
 

@@ -3,13 +3,12 @@ import { spawnSync } from "node:child_process";
 import { after, before, test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { createRequestStateCodec } from "@modelcontextprotocol/server";
+import type { Json, Processo } from "./apoio.ts";
 import {
   chamar,
-  type Json,
   mcp,
-  pedido,
   PROTOCOLO,
-  type Processo,
+  pedido,
   SEGREDO,
   subirServidor,
 } from "./apoio.ts";
@@ -74,7 +73,10 @@ test("consultar_disponibilidade mostra os conflitos", async () => {
 
 test("erros de execucao voltam como isError com a mensagem exata", async () => {
   const casos = [
-    [pedido("sala-delorean", "09:00", "10:00"), "Sala inexistente: sala-delorean"],
+    [
+      pedido("sala-delorean", "09:00", "10:00"),
+      "Sala inexistente: sala-delorean",
+    ],
     [
       pedido("sala-aquario", "07:00", "08:00"),
       "Fora da janela de uso: a politica permite reservas entre 08:00 e 20:00",
@@ -118,7 +120,8 @@ test("_meta incompleto recebe -32602 com HTTP 400, com ou sem o header de versao
   const versao = { "io.modelcontextprotocol/protocolVersion": PROTOCOLO };
   const capacidades = { "io.modelcontextprotocol/clientCapabilities": {} };
   for (const meta of [versao, capacidades, {}]) {
-    for (const cabecalhos of [{}, { "mcp-protocol-version": "" }]) {
+    const semHeader: Record<string, string> = { "mcp-protocol-version": "" };
+    for (const cabecalhos of [{}, semHeader]) {
       const { status, corpo } = await mcp(
         servidor.url,
         "tools/list",
@@ -237,8 +240,10 @@ test("conflito sem alternativa devolve isError", async () => {
 test("o retry conclui mesmo depois de o servidor reiniciar", async () => {
   const primeiro = await subirServidor();
   const argumentos = pedido("sala-garagem", "14:00", "15:00");
-  const { chave, requestState } = await conflito(primeiro.url, argumentos);
-  await primeiro.parar();
+  const { chave, requestState } = await conflito(
+    primeiro.url,
+    argumentos
+  ).finally(primeiro.parar);
   const segundo = await subirServidor();
   try {
     const { corpo } = await chamar(segundo.url, "reservar_sala", argumentos, {
@@ -267,7 +272,7 @@ test("stderr registra metodo, id e traceparent", async () => {
   );
   assert.match(
     servidor.log(),
-    new RegExp(`method=tools/list id=\\d+ traceparent=${traceparent}`)
+    new RegExp(`method=tools/list id=\\d+ traceparent=${traceparent}`, "u")
   );
 });
 
@@ -284,6 +289,6 @@ test("nao sobe sem REQUEST_STATE_SECRET de 32 bytes", () => {
       }
     );
     assert.equal(status, 1);
-    assert.match(stderr, /REQUEST_STATE_SECRET/);
+    assert.match(stderr, /REQUEST_STATE_SECRET/u);
   }
 });

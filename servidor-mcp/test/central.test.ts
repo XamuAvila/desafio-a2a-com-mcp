@@ -3,14 +3,17 @@ import { test } from "node:test";
 import { criarCentral } from "../src/dominio/central.ts";
 
 const as = (hora: string) => `2026-11-03T${hora}:00-03:00`;
-const das = (inicio: string, fim: string) => ({ inicio: as(inicio), fim: as(fim) });
+const das = (inicio: string, fim: string) => ({
+  inicio: as(inicio),
+  fim: as(fim),
+});
 
-const SEM_SALA = /^Sala inexistente: sala-delorean$/;
-const INVERTIDO = /^Intervalo invalido: fim deve ser posterior a inicio$/;
+const SEM_SALA = /^Sala inexistente: sala-delorean$/u;
+const INVERTIDO = /^Intervalo invalido: fim deve ser posterior a inicio$/u;
 const JANELA =
-  /^Fora da janela de uso: a politica permite reservas entre 08:00 e 20:00$/;
+  /^Fora da janela de uso: a politica permite reservas entre 08:00 e 20:00$/u;
 const DURACAO =
-  /^Duracao acima do limite: a politica permite no maximo 2 horas$/;
+  /^Duracao acima do limite: a politica permite no maximo 2 horas$/u;
 
 test("a versao da politica vem da primeira linha do arquivo", () => {
   assert.equal(criarCentral().politica.versao, "2026-11-01");
@@ -65,10 +68,10 @@ test("alternativas: livres, capacidade igual ou maior, ate tres, por capacidade 
     central.alternativas("sala-garagem", das("14:00", "15:00")),
     ["sala-fusca", "sala-mirante"]
   );
-  assert.deepEqual(
-    central.alternativas("sala-fusca", das("16:00", "17:00")),
-    ["sala-garagem", "sala-mirante"]
-  );
+  assert.deepEqual(central.alternativas("sala-fusca", das("16:00", "17:00")), [
+    "sala-garagem",
+    "sala-mirante",
+  ]);
   assert.deepEqual(
     central.alternativas("sala-aquario", das("09:00", "10:00")),
     ["sala-porao", "sala-fusca", "sala-garagem"]

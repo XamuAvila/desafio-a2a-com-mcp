@@ -1,4 +1,4 @@
-language js;
+language js
 
 // requestState e opaco para o agente: guardar e ecoar, nunca abrir.
 or {
@@ -9,5 +9,5 @@ or {
   `JSON.parse($valor)` where { $valor <: r".*(?:requestState|estado).*" }
 } as $uso where {
   $filename <: r".*/agente/src/.*",
-  register_diagnostic(span = $uso, message = "o requestState e opaco para o agente: guarde e ecoe, nunca decodifique")
+  register_diagnostic(span=$uso, message="o requestState e opaco para o agente: guarde e ecoe, nunca decodifique")
 }
