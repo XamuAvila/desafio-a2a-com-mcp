@@ -29,6 +29,11 @@ export interface Intervalo {
   inicio: string;
 }
 
+export interface Pedido extends Intervalo {
+  responsavel: string;
+  sala: string;
+}
+
 /** Recusa de negocio: a mensagem chega ao cliente como veio. */
 export class ErroDeRegra extends Error {}
 
@@ -85,7 +90,27 @@ export function criarCentral() {
     );
   };
 
-  return { politica: { texto, versao }, salas, validar, conflitos };
+  const reservar = (pedido: Pedido): Reserva => {
+    const { sala, inicio, fim, responsavel } = pedido;
+    const numero = String(reservas.length + 1).padStart(4, "0");
+    const reserva = {
+      id: `res-${numero}`,
+      sala,
+      inicio,
+      fim,
+      responsavel,
+    };
+    reservas.push(reserva);
+    return reserva;
+  };
+
+  return {
+    politica: { texto, versao },
+    salas,
+    validar,
+    conflitos,
+    reservar,
+  };
 }
 
 export type Central = ReturnType<typeof criarCentral>;

@@ -1,11 +1,25 @@
 import { McpServer } from "@modelcontextprotocol/server";
 import * as z from "zod";
-import type { Central } from "../dominio/central.ts";
+import type { Central, Pedido } from "../dominio/central.ts";
+import { ErroDeRegra } from "../dominio/central.ts";
 
 /** structuredContent e o mesmo JSON em texto, para clientes antigos. */
 const concluir = <T extends Record<string, unknown>>(dados: T) => ({
   content: [{ type: "text" as const, text: JSON.stringify(dados) }],
   structuredContent: dados,
+});
+
+// Mesmas chaves no caminho que reserva e no que recusa; o que nao se aplica e null.
+const TEXTO = z.string().nullable();
+const RESERVA = z.object({
+  reserva: TEXTO,
+  reservado: z.boolean(),
+  sala: TEXTO,
+  inicio: TEXTO,
+  fim: TEXTO,
+  responsavel: TEXTO,
+  politica: TEXTO,
+  motivo: TEXTO,
 });
 
 const SALA = z.object({
@@ -24,6 +38,17 @@ const INTERVALO = { sala: z.string().min(1), inicio: INSTANTE, fim: INSTANTE };
  * entre requests e so a central.
  */
 export function criarFabrica(central: Central) {
+  const reservar = (pedido: Pedido) => {
+    const { id, ...dados } = central.reservar(pedido);
+    return concluir({
+      reserva: id,
+      reservado: true,
+      ...dados,
+      politica: central.politica.versao,
+      motivo: null,
+    });
+  };
+
   return () => {
     const servidor = new McpServer({
       name: "central-de-salas",
@@ -65,6 +90,22 @@ export function criarFabrica(central: Central) {
           .conflitos(sala, { inicio, fim })
           .map(({ sala: _, ...reserva }) => reserva);
         return concluir({ sala, livre: conflitos.length === 0, conflitos });
+      }
+    );
+
+    servidor.registerTool(
+      "reservar_sala",
+      {
+        description: "Reserva uma sala em um intervalo.",
+        inputSchema: z.object({ ...INTERVALO, responsavel: z.string().min(1) }),
+        outputSchema: RESERVA,
+      },
+      (pedido) => {
+        central.validar(pedido.sala, pedido);
+        if (central.conflitos(pedido.sala, pedido).length > 0) {
+          throw new ErroDeRegra("Sem alternativas disponiveis no intervalo");
+        }
+        return reservar(pedido);
       }
     );
 
