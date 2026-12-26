@@ -73,7 +73,11 @@ export function escutar(
     let corpo: {
       id?: unknown;
       method?: string;
-      params?: { name?: string; _meta?: Record<string, unknown> };
+      params?: {
+        name?: string;
+        requestState?: unknown;
+        _meta?: Record<string, unknown>;
+      };
     };
     try {
       corpo = JSON.parse(await lerCorpo(req));
@@ -88,6 +92,8 @@ export function escutar(
       [
         `mcp method=${corpo?.method} id=${corpo?.id}`,
         nome ? `name=${nome}` : "",
+        // Marca a segunda perna do MRTR; o valor nunca vai para o log.
+        corpo?.params?.requestState === undefined ? "" : "retry=mrtr",
         traceparent ? `traceparent=${traceparent}` : "",
       ]
         .filter(Boolean)
