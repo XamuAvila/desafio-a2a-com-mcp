@@ -10,7 +10,7 @@ if (Buffer.byteLength(segredo) < 32) {
   process.exit(1);
 }
 
-escutar(criarFabrica(criarCentral()), {
+escutar(criarFabrica(criarCentral(), segredo), {
   porta: Number(process.env.MCP_PORT ?? 7301),
   host: process.env.MCP_HOST ?? "127.0.0.1",
 });

@@ -1,7 +1,29 @@
-import { McpServer } from "@modelcontextprotocol/server";
+import type { ServerContext } from "@modelcontextprotocol/server";
+import {
+  createRequestStateCodec,
+  inputRequired,
+  McpServer,
+} from "@modelcontextprotocol/server";
 import * as z from "zod";
 import type { Central, Pedido } from "../dominio/central.ts";
 import { ErroDeRegra } from "../dominio/central.ts";
+
+// Dentro dos 5 a 30 minutos pedidos pelo enunciado.
+const VALIDADE_SEGUNDOS = 600;
+// O cliente devolve a resposta sob a mesma chave.
+const CHAVE = "escolha_de_sala";
+
+/** Tudo que o retry precisa: o servidor nao guarda nada entre as duas pernas. */
+interface Selado {
+  alternativas: string[];
+  pedido: Pedido;
+}
+
+// inputResponses e entrada do cliente.
+const RESPOSTA = z.object({
+  action: z.enum(["accept", "decline", "cancel"]),
+  content: z.object({ sala: z.string().optional() }).optional(),
+});
 
 /** structuredContent e o mesmo JSON em texto, para clientes antigos. */
 const concluir = <T extends Record<string, unknown>>(dados: T) => ({
@@ -37,7 +59,12 @@ const INTERVALO = { sala: z.string().min(1), inicio: INSTANTE, fim: INSTANTE };
  * Cada request HTTP ganha um McpServer novo (nao ha sessao); o que sobrevive
  * entre requests e so a central.
  */
-export function criarFabrica(central: Central) {
+export function criarFabrica(central: Central, segredo: string) {
+  const codec = createRequestStateCodec<Selado>({
+    key: segredo,
+    ttlSeconds: VALIDADE_SEGUNDOS,
+  });
+
   const reservar = (pedido: Pedido) => {
     const { id, ...dados } = central.reservar(pedido);
     return concluir({
@@ -49,11 +76,51 @@ export function criarFabrica(central: Central) {
     });
   };
 
-  return () => {
-    const servidor = new McpServer({
-      name: "central-de-salas",
-      version: "1.0.0",
+  const recusar = (action: "decline" | "cancel") =>
+    concluir({
+      reserva: null,
+      reservado: false,
+      sala: null,
+      inicio: null,
+      fim: null,
+      responsavel: null,
+      politica: null,
+      motivo: action === "decline" ? "recusado" : "cancelado",
     });
+
+  /** Reserva se der; senao pergunta (MRTR) ou recusa por falta de alternativa. */
+  const tentar = async (pedido: Pedido, ctx: ServerContext) => {
+    central.validar(pedido.sala, pedido);
+    if (central.conflitos(pedido.sala, pedido).length === 0) {
+      return reservar(pedido);
+    }
+    const alternativas = central.alternativas(pedido.sala, pedido);
+    if (alternativas.length === 0) {
+      throw new ErroDeRegra("Sem alternativas disponiveis no intervalo");
+    }
+    // O SDK responde -32021 se o request nao declarou elicitation em form mode.
+    return inputRequired({
+      inputRequests: {
+        [CHAVE]: inputRequired.elicit({
+          message:
+            "A sala pedida esta ocupada nesse intervalo. Escolha uma alternativa.",
+          requestedSchema: {
+            type: "object",
+            properties: { sala: { type: "string", enum: alternativas } },
+            required: ["sala"],
+          },
+        }),
+      },
+      requestState: await codec.mint({ pedido, alternativas }, ctx),
+    });
+  };
+
+  return () => {
+    const servidor = new McpServer(
+      { name: "central-de-salas", version: "1.0.0" },
+      // Falhou a verificacao: -32602 antes de o handler rodar.
+      { requestState: { verify: codec.verify } }
+    );
 
     servidor.registerTool(
       "listar_salas",
@@ -96,16 +163,35 @@ export function criarFabrica(central: Central) {
     servidor.registerTool(
       "reservar_sala",
       {
-        description: "Reserva uma sala em um intervalo.",
+        description:
+          "Reserva uma sala. Se o intervalo estiver ocupado, pergunta qual alternativa usar.",
         inputSchema: z.object({ ...INTERVALO, responsavel: z.string().min(1) }),
         outputSchema: RESERVA,
       },
-      (pedido) => {
-        central.validar(pedido.sala, pedido);
-        if (central.conflitos(pedido.sala, pedido).length > 0) {
-          throw new ErroDeRegra("Sem alternativas disponiveis no intervalo");
+      (argumentos, ctx) => {
+        // Presente so no retry, e ja verificado (assinatura e validade). O
+        // pedido vem dele: os argumentos reenviados pelo cliente sao ignorados.
+        const selado = ctx.mcpReq.requestState<Selado>();
+        if (!selado) {
+          return tentar(argumentos, ctx);
         }
-        return reservar(pedido);
+        const { pedido, alternativas } = selado;
+        const resposta = RESPOSTA.safeParse(
+          ctx.mcpReq.inputResponses?.[CHAVE]
+        ).data;
+        if (resposta?.action === "decline" || resposta?.action === "cancel") {
+          return recusar(resposta.action);
+        }
+        const sala = resposta?.content?.sala;
+        if (
+          sala &&
+          alternativas.includes(sala) &&
+          central.conflitos(sala, pedido).length === 0
+        ) {
+          return reservar({ ...pedido, sala });
+        }
+        // Sem resposta, fora das alternativas ou tomada no meio tempo.
+        return tentar(pedido, ctx);
       }
     );
 
