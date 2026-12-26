@@ -83,11 +83,12 @@ export function escutar(
     }
     const meta = corpo?.params?._meta;
     const traceparent = meta?.[TRACEPARENT_META_KEY];
+    const nome = corpo?.params?.name;
     registrar(
       [
         `mcp method=${corpo?.method} id=${corpo?.id}`,
+        nome ? `name=${nome}` : "",
         traceparent ? `traceparent=${traceparent}` : "",
-        corpo?.params?.name ? `name=${corpo.params.name}` : "",
       ]
         .filter(Boolean)
         .join(" ")
