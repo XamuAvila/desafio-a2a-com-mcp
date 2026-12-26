@@ -1,0 +1,14 @@
+{
+  "$schema": "./node_modules/knip/schema.json",
+  "workspaces": {
+    ".": {
+      "entry": ["tests/*.test.ts", "scripts/*.{js,ts}"]
+    },
+    "servidor-mcp": {
+      "entry": ["src/main.ts", "test/*.test.ts"]
+    },
+    "agente": {
+      "entry": ["src/main.ts"]
+    }
+  }
+}

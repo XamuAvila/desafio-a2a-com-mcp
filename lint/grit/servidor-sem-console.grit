@@ -1,0 +1,12 @@
+language js;
+
+// stdout nao e canal de log: tudo vai para stderr.
+or {
+  `console.log($...)`,
+  `console.info($...)`,
+  `console.debug($...)`,
+  `process.stdout.write($...)`
+} as $chamada where {
+  $filename <: r".*/servidor-mcp/.*",
+  register_diagnostic(span = $chamada, message = "servidor-mcp loga em stderr (process.stderr.write)")
+}

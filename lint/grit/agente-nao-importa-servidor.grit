@@ -1,0 +1,10 @@
+language js;
+
+// Dois processos: o agente so conhece o servidor MCP pelo HTTP, e nunca le os dados do dominio.
+or {
+  JsModuleSource() as $alvo where { $alvo <: r".*(?:servidor-mcp|dados/).*" },
+  JsStringLiteralExpression() as $alvo where { $alvo <: r".*(?:servidor-mcp|dados/|\.\./dados).*" }
+} where {
+  $filename <: r".*/agente/src/.*",
+  register_diagnostic(span = $alvo, message = "agente/ nao importa servidor-mcp/ nem le dados/: fale com o servidor por MCP")
+}

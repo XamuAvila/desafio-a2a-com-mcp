@@ -1,0 +1,21 @@
+{
+  "$schema": "./node_modules/@biomejs/biome/configuration_schema.json",
+  "extends": ["ultracite/biome/core"],
+  "files": {
+    "includes": [
+      "**",
+      "!!dados",
+      "!!validador",
+      "!!exemplos",
+      "!!.revisao",
+      "!!.claude",
+      "!!lint/fixtures"
+    ]
+  },
+  "plugins": [
+    "./lint/grit/agente-nao-importa-servidor.grit",
+    "./lint/grit/agente-nao-decodifica-estado.grit",
+    "./lint/grit/servidor-sem-console.grit",
+    "./lint/grit/dominio-sem-protocolo.grit"
+  ]
+}

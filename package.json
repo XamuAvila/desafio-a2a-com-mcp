@@ -1,0 +1,30 @@
+{
+  "name": "a-ponte",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "workspaces": [
+    "servidor-mcp",
+    "agente"
+  ],
+  "scripts": {
+    "servidor": "npm start -w servidor-mcp",
+    "agente": "npm start -w agente",
+    "lint": "biome check .",
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "node --import tsx --test \"servidor-mcp/test/*.test.ts\" \"tests/*.test.ts\"",
+    "knip": "knip",
+    "check": "npm run lint && npm run typecheck && npm run knip && npm test && bash scripts/verificar.sh"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.6.12",
+    "@types/node": "24.19.3",
+    "@usebruno/cli": "4.4.0",
+    "knip": "6.58.0",
+    "typescript": "7.1.2",
+    "ultracite": "8.4.2"
+  }
+}

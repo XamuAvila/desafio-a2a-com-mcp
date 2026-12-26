@@ -1,0 +1,8 @@
+language js;
+
+// ADR-001: dominio nao conhece protocolo nem transporte.
+JsModuleSource() as $alvo where {
+  $alvo <: r".*(?:@modelcontextprotocol|@a2a-js|node:http|/protocolo/|/transporte/).*",
+  $filename <: r".*/src/dominio/.*",
+  register_diagnostic(span = $alvo, message = "dominio/ nao importa protocolo nem transporte")
+}
