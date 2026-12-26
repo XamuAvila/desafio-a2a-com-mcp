@@ -1,6 +1,8 @@
 import type { ChildProcess } from "node:child_process";
 import { spawn } from "node:child_process";
 import { once } from "node:events";
+import { createServer } from "node:http";
+import type { AddressInfo } from "node:net";
 import { fileURLToPath } from "node:url";
 
 export const SEGREDO = "segredo-somente-de-teste-".padEnd(64, "0");
@@ -134,3 +136,44 @@ export const pedido = (
   fim: string,
   responsavel = "Marty"
 ) => ({ sala, inicio: horario(inicio), fim: horario(fim), responsavel });
+
+export interface Gravado {
+  corpo: Json;
+  headers: Record<string, string>;
+}
+
+/** Proxy que guarda cada request que o agente manda ao servidor MCP. */
+export async function gravarEntre(destino: string) {
+  const gravados: Gravado[] = [];
+  const proxy = createServer(async (req, res) => {
+    const pedacos: Buffer[] = [];
+    for await (const pedaco of req) {
+      pedacos.push(pedaco);
+    }
+    const corpo = Buffer.concat(pedacos).toString("utf8");
+    const headers = req.headers as Record<string, string>;
+    gravados.push({ corpo: JSON.parse(corpo), headers });
+    const { host: _, connection: __, ...repassados } = headers;
+    const resposta = await fetch(destino, {
+      method: "POST",
+      headers: repassados,
+      body: corpo,
+    });
+    res
+      .writeHead(resposta.status, {
+        "content-type": resposta.headers.get("content-type") ?? "",
+      })
+      .end(await resposta.text());
+  });
+  proxy.listen(0, "127.0.0.1");
+  await once(proxy, "listening");
+  const { port } = proxy.address() as AddressInfo;
+  return {
+    url: `http://127.0.0.1:${port}/mcp`,
+    gravados,
+    parar: () => {
+      proxy.closeAllConnections();
+      proxy.close();
+    },
+  };
+}
