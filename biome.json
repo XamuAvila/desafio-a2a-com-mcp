@@ -7,7 +7,6 @@
       "!!validador",
       "!!exemplos",
       "!!.revisao",
-      "!!.claude",
       "!!lint/fixtures",
       "!!**/*.md"
     ]
