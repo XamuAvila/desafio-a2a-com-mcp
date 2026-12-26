@@ -1,0 +1,16 @@
+# A Ponte
+
+> Agente A2A v1.0 que consome, por dentro, um servidor MCP (revisão 2026-07-28)
+> de reserva de salas. O input_required do MCP vira TASK_STATE_INPUT_REQUIRED.
+
+## Documentação
+
+- [README](README.md): como rodar, onde a ponte acontece, decisões e saída do validador
+- [ADR-001](docs/adrs/ADR-001-estrutura-de-pastas.md): estrutura de pastas
+- [ADR-002](docs/adrs/ADR-002-verificacoes-deterministicas.md): verificações determinísticas
+- [Guia para agentes](agent_docs/como-mudar.md): regras que não podem quebrar e como conferir
+
+## Wire
+
+- [exemplos/wire](exemplos/wire/): requests e responses de cada passo dos dois protocolos
+- [validador](validador/README.md): as 36 verificações de conformidade
