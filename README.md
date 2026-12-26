@@ -44,6 +44,21 @@ python3 validador/validar.py --agente http://localhost:7300 --mcp http://localho
 Rode o validador sempre com os dois processos recém-iniciados: as reservas ficam
 em memória e mudam o resultado da execução seguinte.
 
+**Antes dos passos manuais do avaliador, reinicie os dois processos.** As
+reservas ficam em memória e o validador já reserva salas: sem reiniciar, o
+primeiro `SendMessage` manual, o que espera
+`alternativas: sala-fusca, sala-mirante`, termina em `TASK_STATE_FAILED` com
+`Sem alternativas disponiveis no intervalo`. Faça `Ctrl+C` nos terminais 1 e 2 e
+suba de novo, o servidor primeiro:
+
+```bash
+npm run servidor   # terminal 1, o mesmo de antes: o segredo continua exportado
+```
+
+```bash
+npm run agente     # terminal 2
+```
+
 O `REQUEST_STATE_SECRET` precisa ter 32 bytes ou mais. Para uma pausa continuar
 válida depois de reiniciar o servidor, suba-o de novo no mesmo terminal (ou com o
 mesmo valor exportado).
@@ -56,6 +71,26 @@ mesmo valor exportado).
 | `MCP_URL` | agente | `http://127.0.0.1:7301/mcp` |
 
 Os dois escutam só em `127.0.0.1`: não há autenticação (fora do escopo).
+
+### MCP Inspector
+
+Com o servidor MCP no ar (o Inspector 2.21.0 requer Node 22.23.4+ ou 24.22.1+),
+rode sempre com `--protocol-era modern`. Pela linha de comando:
+
+```bash
+npx -y @modelcontextprotocol/inspector@2.21.0 --cli http://127.0.0.1:7301/mcp --transport http --protocol-era modern --method tools/list
+```
+
+Pela interface web (abra a URL com token que ele imprime):
+
+```bash
+npx -y @modelcontextprotocol/inspector@2.21.0 --web --transport http --server-url http://127.0.0.1:7301/mcp --protocol-era modern
+```
+
+Sem a flag, o Inspector usa a era `legacy`, o padrão dele, e abre a conexão com
+um `initialize` sem o `_meta` da revisão 2026-07-28. O servidor responde
+`-32602` com HTTP 400. Isso é proposital: é o que o enunciado exige de um
+request sem `protocolVersion` e `clientCapabilities`.
 
 ### Coleção Bruno e verificação completa
 
