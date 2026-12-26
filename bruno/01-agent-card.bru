@@ -1,0 +1,22 @@
+meta {
+  name: 01 Agent Card
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{agente}}/.well-known/agent-card.json
+  body: none
+  auth: none
+}
+
+tests {
+  test("card v1.0 com a interface JSON-RPC e a skill reservar-sala", function () {
+    expect(res.status).to.equal(200);
+    const [interfaceA2a] = res.body.supportedInterfaces;
+    expect(interfaceA2a.protocolBinding).to.equal("JSONRPC");
+    expect(interfaceA2a.protocolVersion).to.equal("1.0");
+    expect(interfaceA2a.url).to.match(/\/a2a$/);
+    expect(res.body.skills[0].id).to.equal("reservar-sala");
+  });
+}

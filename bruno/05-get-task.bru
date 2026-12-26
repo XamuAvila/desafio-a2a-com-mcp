@@ -1,0 +1,36 @@
+meta {
+  name: 05 GetTask
+  type: http
+  seq: 5
+}
+
+post {
+  url: {{agente}}/a2a
+  body: json
+  auth: none
+}
+
+headers {
+  Content-Type: application/json
+  traceparent: {{traceparent}}
+}
+
+body:json {
+  {
+    "jsonrpc": "2.0",
+    "id": 5,
+    "method": "GetTask",
+    "params": { "id": "{{tarefaAceita}}" }
+  }
+}
+
+tests {
+  test("COMPLETED com a reserva na sala escolhida e sem requestState", function () {
+    const task = res.body.result;
+    expect(task.status.state).to.equal("TASK_STATE_COMPLETED");
+    const reserva = JSON.parse(task.artifacts[0].parts[0].text);
+    expect(reserva.sala).to.equal("sala-mirante");
+    expect(reserva.politica).to.equal("2026-11-01");
+    expect(JSON.stringify(res.body)).to.not.contain("requestState");
+  });
+}

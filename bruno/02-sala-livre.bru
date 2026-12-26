@@ -1,0 +1,35 @@
+meta {
+  name: 02 SendMessage com sala livre
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{agente}}/a2a
+  body: json
+  auth: none
+}
+
+headers {
+  Content-Type: application/json
+  traceparent: {{traceparent}}
+}
+
+body:json {
+  {
+    "jsonrpc": "2.0",
+    "id": 2,
+    "method": "SendMessage",
+    "params": { "message": { "messageId": "{{$guid}}", "role": "ROLE_USER", "parts": [{ "text": "reservar sala=sala-porao inicio=2026-11-03T09:00:00-03:00 fim=2026-11-03T10:00:00-03:00 responsavel=Marty" }] } }
+  }
+}
+
+tests {
+  test("TASK_STATE_COMPLETED", function () {
+    const task = res.body.result.task;
+    expect(task.status.state).to.equal("TASK_STATE_COMPLETED");
+    const [artifact] = task.artifacts;
+    expect(artifact.name).to.equal("reserva");
+    expect(JSON.parse(artifact.parts[0].text).politica).to.equal("2026-11-01");
+  });
+}

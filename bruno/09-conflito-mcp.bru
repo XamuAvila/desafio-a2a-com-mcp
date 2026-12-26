@@ -1,0 +1,57 @@
+meta {
+  name: 09 Conflito direto no MCP
+  type: http
+  seq: 9
+}
+
+post {
+  url: {{mcp}}
+  body: json
+  auth: none
+}
+
+headers {
+  Content-Type: application/json
+  Accept: application/json, text/event-stream
+  MCP-Protocol-Version: 2026-07-28
+  Mcp-Method: tools/call
+  Mcp-Name: reservar_sala
+}
+
+body:json {
+  {
+    "jsonrpc": "2.0",
+    "id": 9,
+    "method": "tools/call",
+    "params": {
+      "name": "reservar_sala",
+      "arguments": {
+        "sala": "sala-garagem",
+        "inicio": "2026-11-03T14:00:00-03:00",
+        "fim": "2026-11-03T15:00:00-03:00",
+        "responsavel": "Marty"
+      },
+      "_meta": {
+        "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+        "io.modelcontextprotocol/clientCapabilities": { "elicitation": { "form": {} } },
+        "traceparent": "{{traceparent}}"
+      }
+    }
+  }
+}
+
+script:post-response {
+  const estado = res.body.result.requestState;
+  const troca = estado[10] === "A" ? "B" : "A";
+  bru.setVar("chave", Object.keys(res.body.result.inputRequests)[0]);
+  bru.setVar("adulterado", estado.slice(0, 10) + troca + estado.slice(11));
+}
+
+tests {
+  test("input_required com as alternativas e um requestState", function () {
+    expect(res.body.result.resultType).to.equal("input_required");
+    const [pergunta] = Object.values(res.body.result.inputRequests);
+    expect(pergunta.params.mode).to.equal("form");
+    expect(res.body.result.requestState).to.be.a("string");
+  });
+}

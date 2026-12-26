@@ -1,0 +1,51 @@
+meta {
+  name: 10 requestState adulterado
+  type: http
+  seq: 10
+}
+
+post {
+  url: {{mcp}}
+  body: json
+  auth: none
+}
+
+headers {
+  Content-Type: application/json
+  Accept: application/json, text/event-stream
+  MCP-Protocol-Version: 2026-07-28
+  Mcp-Method: tools/call
+  Mcp-Name: reservar_sala
+}
+
+body:json {
+  {
+    "jsonrpc": "2.0",
+    "id": 10,
+    "method": "tools/call",
+    "params": {
+      "name": "reservar_sala",
+      "arguments": {
+        "sala": "sala-garagem",
+        "inicio": "2026-11-03T14:00:00-03:00",
+        "fim": "2026-11-03T15:00:00-03:00",
+        "responsavel": "Marty"
+      },
+      "inputResponses": {
+        "{{chave}}": { "action": "accept", "content": { "sala": "sala-fusca" } }
+      },
+      "requestState": "{{adulterado}}",
+      "_meta": {
+        "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+        "io.modelcontextprotocol/clientCapabilities": { "elicitation": { "form": {} } },
+        "traceparent": "{{traceparent}}"
+      }
+    }
+  }
+}
+
+tests {
+  test("-32602", function () {
+    expect(res.body.error.code).to.equal(-32602);
+  });
+}

@@ -1,0 +1,34 @@
+meta {
+  name: 08 Sala inexistente
+  type: http
+  seq: 8
+}
+
+post {
+  url: {{agente}}/a2a
+  body: json
+  auth: none
+}
+
+headers {
+  Content-Type: application/json
+  traceparent: {{traceparent}}
+}
+
+body:json {
+  {
+    "jsonrpc": "2.0",
+    "id": 8,
+    "method": "SendMessage",
+    "params": { "message": { "messageId": "{{$guid}}", "role": "ROLE_USER", "parts": [{ "text": "reservar sala=sala-inexistente inicio=2026-11-03T09:00:00-03:00 fim=2026-11-03T10:00:00-03:00 responsavel=Marty" }] } }
+  }
+}
+
+tests {
+  test("TASK_STATE_FAILED", function () {
+    const task = res.body.result.task;
+    expect(task.status.state).to.equal("TASK_STATE_FAILED");
+    const ultima = task.history[task.history.length - 1];
+    expect(ultima.parts[0].text).to.equal("Sala inexistente: sala-inexistente");
+  });
+}

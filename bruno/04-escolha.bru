@@ -1,0 +1,32 @@
+meta {
+  name: 04 Escolha
+  type: http
+  seq: 4
+}
+
+post {
+  url: {{agente}}/a2a
+  body: json
+  auth: none
+}
+
+headers {
+  Content-Type: application/json
+  traceparent: {{traceparent}}
+}
+
+body:json {
+  {
+    "jsonrpc": "2.0",
+    "id": 4,
+    "method": "SendMessage",
+    "params": { "message": { "messageId": "{{$guid}}", "role": "ROLE_USER", "parts": [{ "text": "escolha=sala-mirante" }], "taskId": "{{tarefaAceita}}" } }
+  }
+}
+
+tests {
+  test("TASK_STATE_COMPLETED", function () {
+    const task = res.body.result.task;
+    expect(task.status.state).to.equal("TASK_STATE_COMPLETED");
+  });
+}

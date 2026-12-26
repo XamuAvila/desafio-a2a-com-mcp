@@ -1,0 +1,37 @@
+meta {
+  name: 03 SendMessage com sala ocupada
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{agente}}/a2a
+  body: json
+  auth: none
+}
+
+headers {
+  Content-Type: application/json
+  traceparent: {{traceparent}}
+}
+
+body:json {
+  {
+    "jsonrpc": "2.0",
+    "id": 3,
+    "method": "SendMessage",
+    "params": { "message": { "messageId": "{{$guid}}", "role": "ROLE_USER", "parts": [{ "text": "reservar sala=sala-garagem inicio=2026-11-03T14:00:00-03:00 fim=2026-11-03T15:00:00-03:00 responsavel=Marty" }] } }
+  }
+}
+
+script:post-response {
+  bru.setVar("tarefaAceita", res.body.result.task.id);
+}
+
+tests {
+  test("TASK_STATE_INPUT_REQUIRED", function () {
+    const task = res.body.result.task;
+    expect(task.status.state).to.equal("TASK_STATE_INPUT_REQUIRED");
+    expect(task.status.message.parts[0].text).to.equal("alternativas: sala-fusca, sala-mirante");
+  });
+}

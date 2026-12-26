@@ -1,0 +1,32 @@
+meta {
+  name: 07 Recusa
+  type: http
+  seq: 7
+}
+
+post {
+  url: {{agente}}/a2a
+  body: json
+  auth: none
+}
+
+headers {
+  Content-Type: application/json
+  traceparent: {{traceparent}}
+}
+
+body:json {
+  {
+    "jsonrpc": "2.0",
+    "id": 7,
+    "method": "SendMessage",
+    "params": { "message": { "messageId": "{{$guid}}", "role": "ROLE_USER", "parts": [{ "text": "escolha=recusar" }], "taskId": "{{tarefaRecusada}}" } }
+  }
+}
+
+tests {
+  test("TASK_STATE_CANCELED", function () {
+    const task = res.body.result.task;
+    expect(task.status.state).to.equal("TASK_STATE_CANCELED");
+  });
+}
