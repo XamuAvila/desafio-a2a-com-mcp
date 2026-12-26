@@ -12,16 +12,20 @@ let agente: Processo;
 /** Tudo que o agente devolveu, para procurar vazamento de requestState. */
 const respostas: string[] = [];
 
+// Empilhado a cada subida: o que nao subiu nao impede derrubar o resto.
+const derrubar: (() => unknown)[] = [];
 before(async () => {
   servidor = await subirServidor();
+  derrubar.push(servidor.parar);
   proxy = await gravarEntre(servidor.url);
+  derrubar.push(proxy.parar);
   agente = await subirAgente(proxy.url);
+  derrubar.push(agente.parar);
 });
 after(async () => {
-  // o que nao subiu nao pode impedir o resto de ser derrubado
-  await agente?.parar();
-  proxy?.parar();
-  await servidor?.parar();
+  for (const parar of derrubar.reverse()) {
+    await parar();
+  }
 });
 
 async function rpc(method: string, params: Json, url = agente.url) {
